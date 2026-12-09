@@ -1,0 +1,60 @@
+"""
+This script compiles the reference dataset for deprived urban areas in the Lima Metropolitan Area.
+"""
+
+import os
+
+import geopandas as gpd
+import pandas as pd
+from extract_lima_buildings import extract_lima_buildings
+from extract_lima_districts import extract_lima_districts
+from process_census_data import get_deprivation_table
+
+AREA_OF_INTEREST_OUTPUT_PATH = "data\\raw\\aoi\\lima_peru_aoi.geojson"
+DEPRIVATION_THRESHOLD = 100  # column "deprivation" must have a value greater or equal to this constant for the district to be considered as deprived
+PROCESSED_BUILDINGS_PATH = (
+    "input\\processed\\buildings\\buildings_lima_metro.geojson"
+)
+PROCESSED_CENSUS_PATH = (
+    "input\\processed\\census\\urban_deprivation_lima_metro.csv"
+)
+PROCESSED_DISTRICTS_PATH = (
+    "input\\processed\\districts\\districts_lima_metro.geojson"
+)
+REFERENCE_DATA_OUTPUT_PATH = (
+    "data\\raw\\reference_data\\lima_peru_reference_2025.geojson"
+)
+
+if __name__ == "__main__":
+    if not os.path.exists(PROCESSED_DISTRICTS_PATH):
+        extract_lima_districts(
+            "input\\raw\\districts\\DISTRITO.gpkg",
+            PROCESSED_DISTRICTS_PATH,
+        )
+    lima_districts = gpd.read_file(PROCESSED_DISTRICTS_PATH)
+    lima_districts.to_file(AREA_OF_INTEREST_OUTPUT_PATH, driver="GeoJSON")
+    if not os.path.exists(PROCESSED_BUILDINGS_PATH):
+        extract_lima_buildings(
+            "input\\raw\\buildings\\911_buildings.csv",
+            "input\\processed\\districts\\districts_lima_metro.geojson",
+            PROCESSED_BUILDINGS_PATH,
+        )
+    lima_buildings = gpd.read_file(PROCESSED_BUILDINGS_PATH)
+    del lima_buildings[
+        "index_right"
+    ]  # delete residual column from earlier join operation to enable subsequent join
+    if not os.path.exists(PROCESSED_CENSUS_PATH):
+        deprivation_table = get_deprivation_table()
+        deprivation_table.to_csv(PROCESSED_CENSUS_PATH)
+    else:
+        deprivation_table = pd.read_csv(PROCESSED_CENSUS_PATH)
+    lima_districts["ubigeo"] = lima_districts["ubigeo"].astype(
+        "int"
+    )  # change type for future index, so that types of indices match for join
+    lima_districts.set_index("ubigeo", inplace=True)
+    lima_districts = lima_districts.join(deprivation_table)
+    lima_districts["deprived"] = lima_districts["deprivation"] >= 100
+    lima_districts_deprived = lima_districts.loc[lima_districts["deprived"]]
+    assert isinstance(lima_districts_deprived, gpd.GeoDataFrame)
+    deprived_urban_areas = gpd.sjoin(lima_buildings, lima_districts_deprived)
+    deprived_urban_areas.to_file(REFERENCE_DATA_OUTPUT_PATH, driver="GeoJSON")
