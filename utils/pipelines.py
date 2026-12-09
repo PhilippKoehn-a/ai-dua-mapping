@@ -14,7 +14,7 @@ from losses import losses
 from utils import dataloader as dl
 from utils.inference import inference_mbcnn
 from metrics import metrics
-
+from utils.run_metrics import record_metric, dua_precision_recall
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 class Pipeline:
     """Unified pipeline for training, fine-tuning, testing, and inference."""
     
-    def __init__(self, stage: str, city: str, config=None, s2: str = None, bd: str = None, weight: str = None, model: str = "mbcnn", year: int = None):
+    def __init__(self, stage: str, city: str, config=None, s2: str = None, bd: str = None, weight: str = None, model: str = "mbcnn", year: int = None, run: int = 1):
         """
         Initialize orchestrator.
         
@@ -40,6 +40,7 @@ class Pipeline:
             weight: Path to model weights (optional)
             model: Model architecture name (default: 'mbcnn')
             year: Year of data (for sdg_stats)
+            run: 1-based run index used when recording metrics to statistics.json
         """
         self.stage = stage
         self.city = city
@@ -49,6 +50,7 @@ class Pipeline:
         self.weight = weight
         self.model = model
         self.year = year
+        self.run_idx = run
         
         # Setup paths
         self.data_dir = os.path.join(self.config.PROCESSED_DATA_PATH, city)
@@ -239,12 +241,18 @@ class Pipeline:
         )
         
         # Evaluate
-        class_report, _, iou_values, mean_iou, fwiou = metrics.report(test_loader, model)
-        
+        class_report, cm, iou_values, mean_iou, fwiou = metrics.report(test_loader, model)
+
         logger.info("Classification Report:\n" + str(class_report))
         logger.info(f"IoU per Class:\n{iou_values}")
         logger.info(f"Mean IoU: {mean_iou:.4f}")
         logger.info(f"Frequency Weighted IoU: {fwiou:.4f}")
+
+        # Record DUA precision/recall (class index 2) for the statistical analysis
+        precision, recall = dua_precision_recall(cm, dua_idx=2)
+        record_metric(self.model, "precision", precision, run=self.run_idx)
+        record_metric(self.model, "recall", recall, run=self.run_idx)
+        logger.info(f"DUA precision: {precision:.4f}, DUA recall: {recall:.4f}")
     
     def run_infer(self):
         """Execute inference stage."""
@@ -280,8 +288,9 @@ class Pipeline:
         # Run inference
         output_path = os.path.join(
             self.config.PREDICTION_PATH,
-            f"{self.city}.{self.inputs.lower()}.{model.name}.{year}.tif"
+            f"{self.city}.{self.inputs.lower()}.{model.name}.{year}.run{self.run_idx}.tif"
         )
+
         
         inference_mbcnn(
             model=model,
@@ -308,9 +317,11 @@ class Pipeline:
             '--country', self.city.split('_')[1],
             '--year', str(year),
             '--model', self.model,
-            '--idx', idx
+            '--idx', idx,
+            '--run', str(self.run_idx)
+
         ], check=False)
-        
+
         if result.returncode != 0:
             logger.error("SDG stats computation failed")
             raise RuntimeError("SDG stats computation failed")

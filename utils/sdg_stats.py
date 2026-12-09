@@ -12,6 +12,7 @@ import warnings
 import urllib3
 from preprocessing import fetch_ghsl, adm_boundaries
 from utils.configs import load_configs
+from utils.run_metrics import record_metric
 
 # Suppress urllib3 warnings
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -129,13 +130,15 @@ def main():
     parser.add_argument("--output", type=str, help="Optional output file for polygons (GeoJSON or GPKG).")
     parser.add_argument("--idx", choices=['012', '123'], default='123',
                         help="Classification scheme: '012' (0=non,1=ndua,2=dua) or '123' (1=non,2=ndua,3=dua)")
+    parser.add_argument("--run", type=int, default=1,
+                    help="1-based run index; metrics are stored at index run-1 in statistics.json")
     args = parser.parse_args()
 
     # Normalize city name
     city_normalized = f"{args.city}_{args.country}".lower().replace(" ", "_").replace("-", "_")
     
     # Find classified raster with model name
-    classified_raster_path = os.path.join(cfg.PREDICTION_PATH, f"{city_normalized}.s2.bd.{args.model}.{args.year}.tif")
+    classified_raster_path = os.path.join(cfg.PREDICTION_PATH, f"{city_normalized}.s2.bd.{args.model}.{args.year}.run{args.run}.tif")
     if not os.path.exists(classified_raster_path):
         logger.error(f"Classified raster not found: {classified_raster_path}")
         exit(1)
@@ -178,7 +181,13 @@ def main():
         raise ValueError("Invalid label scheme")
 
     gdf = polygonize_builtup_classes(classified_raster_path, class_values=(formal_val, informal_val))
-    compute_sdg111_stats(gdf, population_raster_path, formal_val, informal_val, args.city, args.country, args.year, output_path=args.output)
+    summary = compute_sdg111_stats(gdf, population_raster_path, formal_val, informal_val,
+                                   args.city, args.country, args.year, output_path=args.output)
+
+    # SDG 11.1.1: share of built-up-area population living in informal settlements (DUA), in %
+    sdg_value = summary.loc['informal', 'pop_pct'] if 'informal' in summary.index else 0.0
+    record_metric(args.model, "sdg", sdg_value, run=args.run)
+    logger.info(f"Recorded SDG 11.1.1 = {sdg_value:.2f}% for model '{args.model}', run {args.run}")
 
 if __name__ == "__main__":
     main()

@@ -11,6 +11,7 @@ import os
 from datetime import datetime
 
 from utils.configs import load_configs
+from utils.run_metrics import timer, record_metric
 cfg = load_configs('config.yaml')
 
 from utils.pipelines import Pipeline
@@ -35,7 +36,7 @@ def parse_arguments():
         type=str,
         required=True,
         choices=["train", "finetune", "classify", "sdg_stats"],
-        help="Task to execute: train, finetune, classify, or sdg_stats"
+        help="Task to execute: train, finetune, classify, sdg_stats"
     )
     parser.add_argument(
         "--model",
@@ -53,6 +54,12 @@ def parse_arguments():
         default=None,
         help="Path to initial weights file (optional, for finetune/classify tasks)"
     )
+    parser.add_argument(
+    "--run",
+    type=int,
+    default=1,
+    help="1-based run index; metrics are stored at index run-1 in statistics.json (default: 1)"
+    )
     return parser.parse_args()
 
 
@@ -61,7 +68,7 @@ def normalize_city_name(city: str, country: str) -> str:
     return f"{city}_{country}".lower().replace(" ", "_").replace("-", "_")
 
 
-def run_workflow_train(city: str, country: str, year: int, city_normalized: str, model: str = "mbcnn") -> int:
+def run_workflow_train(city: str, country: str, year: int, city_normalized: str, model: str = "mbcnn", run: int = 1) -> int:
     """Run training workflow: prepare → train → test"""
     logger.info("TRAINING WORKFLOW START")
     logger.info(f"City: {city.capitalize()}, Country: {country.capitalize()}, Year: {year}, Model: {model.upper()}")
@@ -88,7 +95,10 @@ def run_workflow_train(city: str, country: str, year: int, city_normalized: str,
     logger.info("[2/3] Training Model...")
     try:
         pipeline = Pipeline(stage="train", city=city_normalized, model=model)
-        pipeline.run()
+        with timer() as t:                                  # new
+            pipeline.run()
+        record_metric(model, "runtimeTraining", t.seconds, run=run)
+        logger.info(f"Training runtime: {t.seconds:.1f} s") # new
     except Exception as e:
         logger.error(f"[2/3] Training Model - FAILED! {e}")
         return 1
@@ -96,7 +106,7 @@ def run_workflow_train(city: str, country: str, year: int, city_normalized: str,
     # Step 3: Test
     logger.info("[3/3] Evaluating Model...")
     try:
-        pipeline = Pipeline(stage="test", city=city_normalized, model=model)
+        pipeline = Pipeline(stage="test", city=city_normalized, model=model, run=run)   
         pipeline.run()
     except Exception as e:
         logger.error(f"[3/3] Evaluating Model - FAILED! {e}")
@@ -145,7 +155,7 @@ def run_workflow_finetune(city: str, country: str, year: int, city_normalized: s
     return 0
 
 
-def run_workflow_classify(city: str, country: str, year: int, city_normalized: str, weights: str = None, model: str = "mbcnn") -> int:
+def run_workflow_classify(city: str, country: str, year: int, city_normalized: str, weights: str = None, model: str = "mbcnn", run: int = 1) -> int:
     """Run classification workflow: prepare → infer"""
     logger.info("CLASSIFICATION WORKFLOW START")
     logger.info(f"City: {city.capitalize()}, Country: {country.capitalize()}, Year: {year}, Model: {model.upper()}")
@@ -172,14 +182,19 @@ def run_workflow_classify(city: str, country: str, year: int, city_normalized: s
     bd_path = os.path.join(cfg.RAW_DATA_PATH, "buildings/density", f"{city_normalized}_bd.tif")
     
     try:
-        pipeline = Pipeline(stage="infer", city=city_normalized, s2=s2_img, bd=bd_path, weight=weights, model=model)
-        pipeline.run()
+        pipeline = Pipeline(stage="infer", city=city_normalized, s2=s2_img, bd=bd_path, weight=weights, model=model, run=run)
+        with timer() as t:
+            pipeline.run()
+        record_metric(model, "runtimeClassification", t.seconds, run=run)       # new
+        logger.info(f"Classification runtime: {t.seconds:.1f} s")                # new
     except Exception as e:
         logger.error(f"[2/2] Running Classification - FAILED! {e}")
         return 1
+    logger.info("CLASSIFICATION WORKFLOW COMPLETED")
+    return 0
 
 
-def run_workflow_sdg_stats(city: str, country: str, year: int, city_normalized: str, model: str = "mbcnn") -> int:
+def run_workflow_sdg_stats(city: str, country: str, year: int, city_normalized: str, model: str = "mbcnn", run: int = 1) -> int:
     """Run SDG statistics computation workflow."""
     logger.info("SDG STATISTICS WORKFLOW START")
     logger.info(f"City: {city.capitalize()}, Country: {country.capitalize()}, Year: {year}")
@@ -187,7 +202,7 @@ def run_workflow_sdg_stats(city: str, country: str, year: int, city_normalized: 
     # Step 1: Compute SDG statistics
     logger.info("[1/1] Computing SDG Statistics...")
     try:
-        pipeline = Pipeline(stage="sdg_stats", city=city_normalized, model=model, year=year)
+        pipeline = Pipeline(stage="sdg_stats", city=city_normalized, model=model, year=year, run=run)
         pipeline.run()
     except Exception as e:
         logger.error(f"[1/1] Computing SDG Statistics - FAILED! {e}")
@@ -202,20 +217,18 @@ def main():
     args = parse_arguments()
     
     city_normalized = normalize_city_name(args.city, args.country)
-    
     # Route to appropriate workflow
     if args.task == "train":
-        return_code = run_workflow_train(args.city, args.country, args.year, city_normalized, args.model)
+        return_code = run_workflow_train(args.city, args.country, args.year, city_normalized, args.model, args.run)
     elif args.task == "finetune":
         return_code = run_workflow_finetune(args.city, args.country, args.year, city_normalized, args.weights, args.model)
     elif args.task == "classify":
-        return_code = run_workflow_classify(args.city, args.country, args.year, city_normalized, args.weights, args.model)
+        return_code = run_workflow_classify(args.city, args.country, args.year, city_normalized, args.weights, args.model, args.run )
     elif args.task == "sdg_stats":
-        return_code = run_workflow_sdg_stats(args.city, args.country, args.year, city_normalized, args.model)
+        return_code = run_workflow_sdg_stats(args.city, args.country, args.year, city_normalized, args.model, args.run)
     else:
         logger.error(f"Unknown task: {args.task}")
         return_code = 1
-    
     sys.exit(return_code)
 
 
