@@ -47,7 +47,7 @@ if __name__ == "__main__":
         deprivation_table = get_deprivation_table()
         deprivation_table.to_csv(PROCESSED_CENSUS_PATH)
     else:
-        deprivation_table = pd.read_csv(PROCESSED_CENSUS_PATH)
+        deprivation_table = pd.read_csv(PROCESSED_CENSUS_PATH).set_index("No")
     lima_districts["ubigeo"] = lima_districts["ubigeo"].astype(
         "int"
     )  # change type for future index, so that types of indices match for join
