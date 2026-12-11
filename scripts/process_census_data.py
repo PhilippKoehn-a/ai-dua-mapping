@@ -158,7 +158,11 @@ def load_table(table_name: str) -> pd.DataFrame:
     """
     if table_name in TABLE_PROPERTIES:
         return pd.read_excel(
-            pathlib.Path("input") / "raw" / "census" / f"{table_name}.xlsx",
+            pathlib.Path("..")
+            / "input"
+            / "raw"
+            / "census"
+            / f"{table_name}.xlsx",
             skiprows=TABLE_PROPERTIES[table_name]["skiprows"],
             skipfooter=TABLE_PROPERTIES[table_name]["skipfooter"],
             names=DEFAULT_HEADERS + TABLE_PROPERTIES[table_name]["columns"],

@@ -11,28 +11,34 @@ from extract_lima_buildings import extract_lima_buildings
 from extract_lima_districts import extract_lima_districts
 from process_census_data import get_deprivation_table
 
-AREA_OF_INTEREST_OUTPUT_PATH = "data\\raw\\aoi\\lima_peru_aoi.geojson"
+AREA_OF_INTEREST_OUTPUT_PATH = (
+    pathlib.Path("..") / "data" / "raw" / "aoi" / "lima_peru_aoi.geojson"
+)
 DEPRIVATION_THRESHOLD = 100  # column "deprivation" must have a value greater or equal to this constant for the district to be considered as deprived
 PROCESSED_BUILDINGS_PATH = (
-    pathlib.Path("input")
+    pathlib.Path("..")
+    / "input"
     / "processed"
     / "buildings"
     / "buildings_lima_metro.geojson"
 )
 PROCESSED_CENSUS_PATH = (
-    pathlib.Path("input")
+    pathlib.Path("..")
+    / "input"
     / "processed"
     / "census"
     / "urban_deprivation_lima_metro.csv"
 )
 PROCESSED_DISTRICTS_PATH = (
-    pathlib.Path("input")
+    pathlib.Path("..")
+    / "input"
     / "processed"
     / "districts"
     / "districts_lima_metro.geojson"
 )
 REFERENCE_DATA_OUTPUT_PATH = (
-    pathlib.Path("data")
+    pathlib.Path("..")
+    / "data"
     / "raw"
     / "reference_data"
     / "lima_peru_reference_2025.geojson"
@@ -42,7 +48,11 @@ if __name__ == "__main__":
     if not os.path.exists(PROCESSED_DISTRICTS_PATH):
         print("[1/6]: Extract Lima districts...")
         extract_lima_districts(
-            pathlib.Path("input") / "raw" / "districts" / "DISTRITO.gpkg",
+            pathlib.Path("..")
+            / "input"
+            / "raw"
+            / "districts"
+            / "DISTRITO.gpkg",
             PROCESSED_DISTRICTS_PATH,
         )
     lima_districts = gpd.read_file(PROCESSED_DISTRICTS_PATH)
@@ -50,7 +60,11 @@ if __name__ == "__main__":
     if not os.path.exists(PROCESSED_BUILDINGS_PATH):
         print("[2/6]: Extract Open Buildings for Lima districts...")
         extract_lima_buildings(
-            pathlib.Path("input") / "raw" / "buildings" / "911_buildings.csv",
+            pathlib.Path("..")
+            / "input"
+            / "raw"
+            / "buildings"
+            / "911_buildings.csv",
             PROCESSED_DISTRICTS_PATH,
             PROCESSED_BUILDINGS_PATH,
         )
