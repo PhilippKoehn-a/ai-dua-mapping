@@ -6,7 +6,13 @@ from pathlib import Path
 
 # <repo root>/statistics.json  (this file lives in <repo root>/utils/)
 STATS_PATH = Path(__file__).resolve().parents[1] / "statistics.json"
-LIST_KEYS = ("precision", "recall", "runtimeClassification", "runtimeTraining", "sdg")
+LIST_KEYS = (
+    "precision",
+    "recall",
+    "runtimeClassification",
+    "runtimeTraining",
+    "sdg",
+)
 
 
 def _empty_entry():
@@ -69,8 +75,10 @@ def dua_precision_recall(cm, dua_idx=2):
 @contextmanager
 def timer():
     """Usage: with timer() as t: ...; then t.seconds"""
+
     class _T:
         seconds = None
+
     t = _T()
     start = time.perf_counter()
     try:

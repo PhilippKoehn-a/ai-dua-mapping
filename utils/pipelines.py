@@ -14,7 +14,7 @@ from losses import losses
 from utils import dataloader as dl
 from utils.inference import inference_mbcnn
 from metrics import metrics
-from utils.run_metrics import record_metric, dua_precision_recall
+from scripts.run_metrics import record_metric, dua_precision_recall
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,

@@ -12,7 +12,7 @@ import warnings
 import urllib3
 from preprocessing import fetch_ghsl, adm_boundaries
 from utils.configs import load_configs
-from utils.run_metrics import record_metric
+from scripts.run_metrics import record_metric
 
 # Suppress urllib3 warnings
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)

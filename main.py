@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 
 from utils.configs import load_configs
-from utils.run_metrics import timer, record_metric
+from scripts.run_metrics import timer, record_metric
 cfg = load_configs('config.yaml')
 
 from utils.pipelines import Pipeline
