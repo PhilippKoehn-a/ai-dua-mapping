@@ -3,14 +3,16 @@ This script uses the Open Buildings dataset from Google to extract the building 
 Area and store those in the GeoJSON format.
 """
 
+import pathlib
+
 import geopandas as gpd
 import pandas as pd
 
 
 def extract_lima_buildings(
-    src_path: str,
-    lima_extent: str,
-    dest_path: str,
+    src_path: pathlib.Path,
+    lima_extent: pathlib.Path,
+    dest_path: pathlib.Path,
 ) -> None:
     """
     Extract the buildings from the Open Buildings dataset. This dataset is stores at src_path.

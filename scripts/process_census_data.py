@@ -2,6 +2,8 @@
 This script handles the raw input tables from the Peruvian census.
 """
 
+import pathlib
+
 import pandas as pd
 
 DEFAULT_HEADERS = [
@@ -156,7 +158,7 @@ def load_table(table_name: str) -> pd.DataFrame:
     """
     if table_name in TABLE_PROPERTIES:
         return pd.read_excel(
-            f"input\\raw\\census\\{table_name}.xlsx",
+            pathlib.Path("input") / "raw" / "census" / f"{table_name}.xlsx",
             skiprows=TABLE_PROPERTIES[table_name]["skiprows"],
             skipfooter=TABLE_PROPERTIES[table_name]["skipfooter"],
             names=DEFAULT_HEADERS + TABLE_PROPERTIES[table_name]["columns"],

@@ -3,10 +3,15 @@ This script extracts the districts within the Lima Metropolitan Area from the ra
 and converts the format to GeoJSON.
 """
 
+import pathlib
+
 import geopandas as gpd
 
 
-def extract_lima_districts(src_path: str, dest_path: str) -> None:
+def extract_lima_districts(
+    src_path: pathlib.Path,
+    dest_path: pathlib.Path,
+) -> None:
     """
     Filter the district dataset (located at src_path) to only get the districts of Lima Metropolitan Area.
     Then store them as GeoJSON at the specified dest_path.
