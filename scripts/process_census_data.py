@@ -149,7 +149,7 @@ TABLE_PROPERTIES = {
 }
 
 
-def load_table(table_name: str) -> pd.DataFrame | None:
+def load_table(table_name: str) -> pd.DataFrame:
     """
     Load the census table termed table_name into a pd.DataFrame and return this instance.
     If the provided table_name is not featured, return None.
@@ -169,7 +169,7 @@ def load_table(table_name: str) -> pd.DataFrame | None:
 
 def append_deprivation_column(
     census_table: pd.DataFrame,
-    deprivation_columns: list[str],
+    deprivation_columns,
     method: str,
 ) -> None:
     """
@@ -199,7 +199,7 @@ def append_deprivation_column(
             del census_table[deprivation_percentage_column]
 
 
-def calculate_deprivation(table_name: str) -> pd.DataFrame | None:
+def calculate_deprivation(table_name: str) -> pd.DataFrame:
     """
     Calculate the deprivation metric for the census table named table_name.
     Return the table, including the column "deprivation", as a pd.DataFrame.
