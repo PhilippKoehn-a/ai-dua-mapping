@@ -212,130 +212,131 @@ def calculate_deprivation(table_name: str) -> pd.DataFrame | None:
         if column in TABLE_PROPERTIES[table_name]["columns"]:
             census_table.loc[census_table[column] == "-", column] = 0
             census_table[column] = census_table[column].astype("int")
-    match table_name:
-        case "home_by_cooking_fuel":
-            # deprivation: percentage of homes which either use manure to cook or do not cook at all
-            append_deprivation_column(
-                census_table,
-                ["Manure", "No Cooking"],
-                "sum",
-            )
-            return census_table
-        case "home_by_possession_of_appliances":
-            # deprivation: mean of the percentages of homes which do not have access to a gas cooker and washing machine
-            census_table["without gas cooker"] = (
-                census_table["Total"] - census_table["Gas Cooker"]
-            )
-            census_table["without washing machine"] = (
-                census_table["Total"] - census_table["Washing Machine"]
-            )
-            append_deprivation_column(
-                census_table,
-                ["without gas cooker", "without washing machine"],
-                "mean",
-            )
-            return census_table
-        case "home_by_possession_of_ict_goods_and_services":
-            # deprivation: mean of the percentages of homes which do not have access to a cell phone, fixed and mobile internet connections
-            census_table["without cell phone"] = (
-                census_table["Total"] - census_table["Cell Phone"]
-            )
-            census_table["without internet connection (fixed)"] = (
-                census_table["Total"]
-                - census_table["Internet Connection (Fixed)"]
-            )
-            census_table["without internet connection (mobile)"] = (
-                census_table["Total"]
-                - census_table["Internet Connection (Mobile)"]
-            )
-            append_deprivation_column(
-                census_table,
-                [
-                    "without cell phone",
-                    "without internet connection (fixed)",
-                    "without internet connection (mobile)",
-                ],
-                "mean",
-            )
-            return census_table
-        case "home_by_waste_removal_method":
-            # deprivation: percentage of homes which remove their waste by informal services or other unorganised means
-            append_deprivation_column(
-                census_table,
-                [
-                    "Informal Collector",
-                    "Burning",
-                    "Burying",
-                    "Throwing on Abandoned Land",
-                    "Throwing into Waterbodies",
-                ],
-                "sum",
-            )
-            return census_table
-        case "housing_by_electricity_origin":
-            # deprivation: percentage of households which have no access to electricity
-            append_deprivation_column(
-                census_table,
-                ["No Electric Power"],
-                "sum",
-            )
-            return census_table
-        case "housing_by_excrement_removal_method":
-            # deprivation: percentage of households which remnove their excrements by unhealthy means
-            append_deprivation_column(
-                census_table,
-                [
-                    "Outhouse",
-                    "Waterbodies",
-                    "Offline (decoupled from infrastructure)",
-                ],
-                "sum",
-            )
-            return census_table
-        case "housing_by_water_origin":
-            # deprivation: mean of the percentages of households which rely on water from insecure origins
-            append_deprivation_column(
-                census_table,
-                [
-                    "Groundwater",
-                    "Spring",
-                    "Waterbodies",
-                ],
-                "mean",
-            )
-            return census_table
-        case "population_by_health_insurance":
-            # deprivation: percentage of people which does not own health insurance
-            append_deprivation_column(
-                census_table,
-                ["No Health Insurance"],
-                "sum",
-            )
-            return census_table
-        case "population_by_identity_card":
-            # deprivation: percentage of people which cannot show identification to third parties
-            append_deprivation_column(
-                census_table,
-                ["No ID document"],
-                "sum",
-            )
-            return census_table
-        case "population_by_literacy":
-            # deprivation: percentage of people which cannot read or write
-            append_deprivation_column(
-                census_table,
-                ["analphabetic"],
-                "sum",
-            )
-            return census_table
-        case "population_by_school_attendance":
-            # deprivation: percentage of people which did not attend school between their 3rd and 24th year of life
-            append_deprivation_column(
-                census_table,
-                ["No Attendance"],
-                "sum",
-            )
-            return census_table
+    if table_name == "home_by_cooking_fuel":
+        # deprivation: percentage of homes which either use manure to cook or do not cook at all
+        append_deprivation_column(
+            census_table,
+            ["Manure", "No Cooking"],
+            "sum",
+        )
+        return census_table
+    elif table_name == "home_by_possession_of_appliances":
+        # deprivation: mean of the percentages of homes which do not have access to a gas cooker and washing machine
+        census_table["without gas cooker"] = (
+            census_table["Total"] - census_table["Gas Cooker"]
+        )
+        census_table["without washing machine"] = (
+            census_table["Total"] - census_table["Washing Machine"]
+        )
+        append_deprivation_column(
+            census_table,
+            ["without gas cooker", "without washing machine"],
+            "mean",
+        )
+        return census_table
+    elif table_name == "home_by_possession_of_ict_goods_and_services":
+        # deprivation: mean of the percentages of homes which do not have access to a cell phone, fixed and mobile internet connections
+        census_table["without cell phone"] = (
+            census_table["Total"] - census_table["Cell Phone"]
+        )
+        census_table["without internet connection (fixed)"] = (
+            census_table["Total"] - census_table["Internet Connection (Fixed)"]
+        )
+        census_table["without internet connection (mobile)"] = (
+            census_table["Total"] - census_table["Internet Connection (Mobile)"]
+        )
+        append_deprivation_column(
+            census_table,
+            [
+                "without cell phone",
+                "without internet connection (fixed)",
+                "without internet connection (mobile)",
+            ],
+            "mean",
+        )
+        return census_table
+    elif table_name == "home_by_waste_removal_method":
+        # deprivation: percentage of homes which remove their waste by informal services or other unorganised means
+        append_deprivation_column(
+            census_table,
+            [
+                "Informal Collector",
+                "Burning",
+                "Burying",
+                "Throwing on Abandoned Land",
+                "Throwing into Waterbodies",
+            ],
+            "sum",
+        )
+        return census_table
+    elif table_name == "housing_by_electricity_origin":
+        # deprivation: percentage of households which have no access to electricity
+        append_deprivation_column(
+            census_table,
+            ["No Electric Power"],
+            "sum",
+        )
+        return census_table
+    elif table_name == "housing_by_excrement_removal_method":
+        # deprivation: percentage of households which remnove their excrements by unhealthy means
+        append_deprivation_column(
+            census_table,
+            [
+                "Outhouse",
+                "Waterbodies",
+                "Offline (decoupled from infrastructure)",
+            ],
+            "sum",
+        )
+        return census_table
+    elif table_name == "housing_by_water_origin":
+        # deprivation: mean of the percentages of households which rely on water from insecure origins
+        append_deprivation_column(
+            census_table,
+            [
+                "Groundwater",
+                "Spring",
+                "Waterbodies",
+            ],
+            "mean",
+        )
+        return census_table
+    elif table_name == "population_by_health_insurance":
+        # deprivation: percentage of people which does not own health insurance
+        append_deprivation_column(
+            census_table,
+            ["No Health Insurance"],
+            "sum",
+        )
+        return census_table
+    elif table_name == "population_by_identity_card":
+        # deprivation: percentage of people which cannot show identification to third parties
+        append_deprivation_column(
+            census_table,
+            ["No ID document"],
+            "sum",
+        )
+        return census_table
+    elif table_name == "population_by_literacy":
+        # deprivation: percentage of people which cannot read or write
+        append_deprivation_column(
+            census_table,
+            ["analphabetic"],
+            "sum",
+        )
+        return census_table
+    elif table_name == "population_by_school_attendance":
+        # deprivation: percentage of people which did not attend school between their 3rd and 24th year of life
+        append_deprivation_column(
+            census_table,
+            ["No Attendance"],
+            "sum",
+        )
+        return census_table
+    else:
+        print(
+            f"No table called {table_name} could be found. The table_name argument must be one of {TABLE_PROPERTIES.keys()}."
+        )
 
 
 def get_deprivation_table() -> pd.DataFrame:
