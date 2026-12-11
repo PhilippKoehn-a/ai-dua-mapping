@@ -27,6 +27,7 @@ REFERENCE_DATA_OUTPUT_PATH = (
 
 if __name__ == "__main__":
     if not os.path.exists(PROCESSED_DISTRICTS_PATH):
+        print("[1/6]: Extract Lima districts...")
         extract_lima_districts(
             "input\\raw\\districts\\DISTRITO.gpkg",
             PROCESSED_DISTRICTS_PATH,
@@ -34,6 +35,7 @@ if __name__ == "__main__":
     lima_districts = gpd.read_file(PROCESSED_DISTRICTS_PATH)
     lima_districts.to_file(AREA_OF_INTEREST_OUTPUT_PATH, driver="GeoJSON")
     if not os.path.exists(PROCESSED_BUILDINGS_PATH):
+        print("[2/6]: Extract Open Buildings for Lima districts...")
         extract_lima_buildings(
             "input\\raw\\buildings\\911_buildings.csv",
             "input\\processed\\districts\\districts_lima_metro.geojson",
@@ -44,6 +46,7 @@ if __name__ == "__main__":
         "index_right"
     ]  # delete residual column from earlier join operation to enable subsequent join
     if not os.path.exists(PROCESSED_CENSUS_PATH):
+        print("[3/6]: Compute deprivation indices on district level...")
         deprivation_table = get_deprivation_table()
         deprivation_table.to_csv(PROCESSED_CENSUS_PATH)
     else:
@@ -52,9 +55,14 @@ if __name__ == "__main__":
         "int"
     )  # change type for future index, so that types of indices match for join
     lima_districts.set_index("ubigeo", inplace=True)
+    print("[4/6]: Join deprivation information on districts...")
     lima_districts = lima_districts.join(deprivation_table)
-    lima_districts["deprived"] = lima_districts["deprivation"] >= 100
+    lima_districts["deprived"] = (
+        lima_districts["deprivation"] >= DEPRIVATION_THRESHOLD
+    )
     lima_districts_deprived = lima_districts.loc[lima_districts["deprived"]]
     assert isinstance(lima_districts_deprived, gpd.GeoDataFrame)
+    print("[5/6]: Spatially join lima buildings with deprived districts...")
     deprived_urban_areas = gpd.sjoin(lima_buildings, lima_districts_deprived)
+    print(f"[6/6]: Save reference dataset to {REFERENCE_DATA_OUTPUT_PATH}...")
     deprived_urban_areas.to_file(REFERENCE_DATA_OUTPUT_PATH, driver="GeoJSON")
