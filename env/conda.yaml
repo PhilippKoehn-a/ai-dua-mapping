@@ -1,13 +1,13 @@
 name: ideatlas
 channels:
   - conda-forge
-  - nvidia 
+  - nvidia
   - defaults
 dependencies:
   - python=3.10
   - pip
   - cudatoolkit=11.8
-  - cudnn=8.8.0 
+  - cudnn=8.8.0
   - gdal=3.6.2
   - proj=9.1.1
   - pip:
@@ -35,3 +35,4 @@ dependencies:
       - numpy==1.24.3
       - segmentation-models==1.0.1
       - pandas==1.5.3
+      - openpyxl
