@@ -3,16 +3,20 @@
 Unified entry point for training, fine-tuning, classification and generate sdg stats workflows.
 """
 
-import subprocess
-import sys
 import argparse
 import logging
 import os
+import pathlib
+import subprocess
+import sys
 from datetime import datetime
 
+from tqdm import tqdm
+
+from scripts.run_metrics import record_metric, timer
 from utils.configs import load_configs
-from scripts.run_metrics import timer, record_metric
-cfg = load_configs('config.yaml')
+
+cfg = load_configs("config.yaml")
 
 from utils.pipelines import Pipeline
 
@@ -35,8 +39,8 @@ def parse_arguments():
         "--task",
         type=str,
         required=True,
-        choices=["train", "finetune", "classify", "sdg_stats"],
-        help="Task to execute: train, finetune, classify, sdg_stats"
+        choices=["train", "finetune", "classify", "sdg_stats", "analysis"],
+        help="Task to execute: train, finetune, classify, sdg_stats, analysis",
     )
     parser.add_argument(
         "--model",
@@ -55,10 +59,16 @@ def parse_arguments():
         help="Path to initial weights file (optional, for finetune/classify tasks)"
     )
     parser.add_argument(
-    "--run",
-    type=int,
-    default=1,
-    help="1-based run index; metrics are stored at index run-1 in statistics.json (default: 1)"
+        "--run",
+        type=int,
+        default=1,
+        help="1-based run index; metrics are stored at index run-1 in statistics.json (default: 1)",
+    )
+    parser.add_argument(
+        "--iterations",
+        type=int,
+        default=5,
+        help="Determines the number of model runs during the analysis workflow. Defaults to 5.",
     )
     return parser.parse_args()
 
@@ -95,10 +105,10 @@ def run_workflow_train(city: str, country: str, year: int, city_normalized: str,
     logger.info("[2/3] Training Model...")
     try:
         pipeline = Pipeline(stage="train", city=city_normalized, model=model)
-        with timer() as t:                                  # new
+        with timer() as t:  # new
             pipeline.run()
         record_metric(model, "runtimeTraining", t.seconds, run=run)
-        logger.info(f"Training runtime: {t.seconds:.1f} s") # new
+        logger.info(f"Training runtime: {t.seconds:.1f} s")  # new
     except Exception as e:
         logger.error(f"[2/3] Training Model - FAILED! {e}")
         return 1
@@ -185,8 +195,8 @@ def run_workflow_classify(city: str, country: str, year: int, city_normalized: s
         pipeline = Pipeline(stage="infer", city=city_normalized, s2=s2_img, bd=bd_path, weight=weights, model=model, run=run)
         with timer() as t:
             pipeline.run()
-        record_metric(model, "runtimeClassification", t.seconds, run=run)       # new
-        logger.info(f"Classification runtime: {t.seconds:.1f} s")                # new
+        record_metric(model, "runtimeClassification", t.seconds, run=run)  # new
+        logger.info(f"Classification runtime: {t.seconds:.1f} s")  # new
     except Exception as e:
         logger.error(f"[2/2] Running Classification - FAILED! {e}")
         return 1
@@ -212,6 +222,62 @@ def run_workflow_sdg_stats(city: str, country: str, year: int, city_normalized: 
     return 0
 
 
+def run_analysis(iterations: int = 5) -> int:
+    logger.info("ANALYSIS WORKFLOW START")
+    models = ["mbcnn", "fcndk6", "unet"]
+    city_normalised = normalize_city_name("lima", "peru")
+    custom_weights_path = None
+    for model in models:
+        logger.info(f"Analysing {model}...")
+        progress = tqdm(range(1, 3 * (iterations + 1)))
+        for i in range(1, iterations + 1):
+            result = run_workflow_train(
+                "lima",
+                "peru",
+                2025,
+                city_normalised,
+                model,
+                i,
+            )
+            if result:
+                return result
+            progress.update(1)
+            # delete weight file after each iteration, since new training will start
+            # and new weights should be used based on the prior training
+            for weight_file in pathlib.Path("checkpoint").iterdir():
+                if "lima" in weight_file.name:
+                    custom_weights_path = weight_file
+                    break
+            assert isinstance(custom_weights_path, pathlib.Path)
+            result = run_workflow_classify(
+                "lima",
+                "peru",
+                2025,
+                city_normalised,
+                str(custom_weights_path),
+                model,
+                i,
+            )
+            if result:
+                return result
+            progress.update(1)
+            custom_weights_path.unlink()
+            result = run_workflow_sdg_stats(
+                "lima",
+                "peru",
+                2025,
+                city_normalised,
+                model,
+                i,
+            )
+            if result:
+                return result
+            custom_weights_path.unlink()
+            progress.update(1)
+    logger.info("ANALYSIS WORKFLOW COMPLETED")
+    return 0
+
+
 def main():
     """Main entry point."""
     args = parse_arguments()
@@ -226,6 +292,8 @@ def main():
         return_code = run_workflow_classify(args.city, args.country, args.year, city_normalized, args.weights, args.model, args.run )
     elif args.task == "sdg_stats":
         return_code = run_workflow_sdg_stats(args.city, args.country, args.year, city_normalized, args.model, args.run)
+    elif args.task == "analysis":
+        return_code = run_analysis(args.iterations)
     else:
         logger.error(f"Unknown task: {args.task}")
         return_code = 1
