@@ -1,3 +1,8 @@
+"""
+This script provides the metric-capturing logic. The defined functions are inserted into the legacy code
+to store required information during model runtime.
+"""
+
 import json
 import os
 import time

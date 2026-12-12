@@ -1,174 +1,88 @@
-![IdeAtlas header](https://github.com/user-attachments/assets/496adbd5-2d4f-47f1-ace7-f397584b2fea)
+# Cross-Model Analysis of AI-based Deprived Urban Area Detection: A Case Study in the Lima Metropolitan Area
+This replication study grounds on a paper from [Tareke et al. (2026)](https://doi.org/10.1016/j.rse.2026.115272) and was crafted during an university course on open science and data mastery. The paper of the foundational study is termed "User and data-centric artificial intelligence for mapping and benchmarking
+urban deprivation for a global sample of cities". For details on the study, please have a look on the original paper and the [final report](docs/report.pdf) of this project. The goal of this study was to extrapolate the methods proposed by Tareke et al. (2026) to a new urban context, namely the [Lima Metropolitan Area](https://en.wikipedia.org/wiki/Lima_metropolitan_area). The detailed design of our study can be found in the [pre-registration](docs/pre_registration.pdf). The main objective of this study was to investigate two hypotheses:
 
-# About the project
-IDEAtlas, an ESA-funded project, aims to develop, implement, validate, and showcase advanced AI-based methods to automatically map and characterize the spatial extent of deprived urban areas (DUAs) (slums or informal settlements) using Earth Observation (EO) data. This initiative supports national and local governments, as well as civil society, in monitoring progress on SDG indicator 11.1.1, which focuses on the proportion of the urban population living in slums, informal settlements, or inadequate housing. 
+1.  The selection of the MB-CNN architecture is optimal in the case of our
+investigated area (i.e. it delivers an output of highest possible
+efficiency) to identify deprived urban areas (DUAs).
+1. The [SDG 11.1.1](https://sdg-indikatoren.de/en/11-1-1/) assessment is contingent upon
+the deep learning model employed.
 
-Adopting a user-centered approach, IDEAtlas engages various stakeholders—including local communities, national authorities, and international organizations—in the co-design and co-development of AI-based solutions. The project builds upon previous and ongoing efforts, collaborating with initiatives such as IDEAMAPS and SLUMAP. Developed algorithms are integrated into a cloud-based, end-to-end processing system, demonstrated across eight pilot cities. 
+For more context on the study, please read the final report of this study. This documentation instead focuses on outlining the repository structure and the instructions to reproduce our results.
 
-IDEAtlas collaborates with early adopters in eight pilot cities across four continents:
+## Repository Structure
+This repository is based on the [repository](https://github.com/IDEAtlas/ai-dua-mapping) of the authors of the original study. However, during our investigation, we altered the legacy codebase, added new scripts and folders. The following elements were added and/or modified in comparison to the original repository:
 
-- Mexico City, Mexico
-- Medellín, Colombia
-- Salvador, Brazil
-- Buenos Aires, Argentina
-- Lagos, Nigeria
-- Nairobi, Kenya
-- Mumbai, India
-- Jakarta, Indonesia
+- `/docs`: This folder consists of the pre-registration and the final report of this study. These documents provide details on the study design, outcomes and justifications.
+- `/input`: all the external datasets which were used during our study
+  - `/backup`: Datasets, whose computation takes longer. If the user does not want to compute this datasets from scratch, he can use these cached datasets to continue faster in the reproduction process.
+  - `/processed`: Intermediate results from operations on raw input datasets
+  - `/raw`: Raw (unmodified) input datasets, which were fetched from external sources
+- `/scripts`: This folder contains all the scripts which were added by ourselves. These scripts feature different functionalities (e.g. computation of the reference dataset, statistical analysis, capturing of model performance metrics). Detailed descriptions on the functionality of each script are available on top of the scripts.
+- `/figures`: The report contains figures, which were crafted programmatically and get stored in this folder. All figures are provided in the PNG-format.
 
-We are currently expanding our reach and are already actively working in additional cities together with local partners, which includes:
+## Instructions for Reproduction
+This study puts emphasis on the [FAIR principles](https://www.gofair.foundation/fair-principles) of open science. Therefore, we ensure that our finsings can be reproduced and thus a better comprehensibility is given. Please follow the steps below to reproduce this study.
 
-- Tegucigalpa, Honduras
-- Guatemala City, Guatemala
-- Bissau, Guinea-Bissau
-- Pereira, Colombia
-- Rio de Janeiro, Brazil
-- Kisumu, Kenya
-- San Jose, Costa Rica
-- Kigali, Rwanda
-- Johannesburg, South Africa
-- Juba, South Sudan
+### 1. Clone the repository
 
-Further expansion is underway in additional urban centers, with active initiatives being launched in key cities across Latin America, Africa, and beyond to broaden our global impact.
-
-<p align="center">
-<img width="850" alt="image" src="https://github.com/user-attachments/assets/649ee0ba-3b18-4bb5-9c86-dff7d7c4838f" />
-</p>
-
-
-Case Study Cities
-
-The IDEAtlas team comprises experts from leading scientific and industrial organizations:
-
-- University of Twente Faculty ITC: Specializing in geospatial sciences and Earth Observation.
-- GeoVille: An industrial leader in geoinformatics and EO-based solutions.
-This partnership ensures a robust foundation for developing and implementing cost-effective EO solutions for monitoring informal settlements. 
-- Advisory Board: includes distinguished members from European Space Agency, United Nations Statistics Division, UN-Habitat and IDEAMAPS.
-
-# IDEABench Benchmark Dataset
-Through the invaluable contributions from our local Co-anchors, we have built "IDEABench," a comprehensive dataset that serves as the foundation for training and testing AI-based models. IDEABench is not a static benchmark dataset but a continuously improving dataset built considering the feedback of local communities collected through the User Portal. The quality and geographical diversity of data collected within each city are essential for training accurate AI models and obtaining a sound quantification of model uncertainties.
-
-For each city, the input for the model was constructed from four data sources, as illustrated in Fig. 2 below:
-
-- Sentinel 1 GRD images closest to the acquisition time of the S2 image.
-- Cloud-free Sentinel 2 L2A images.
-- A pre-computed built-up density (PBD) derived from Google Open Buildings, used as ancillary information.
-- A reference label with three classes.
-
-![datasource](https://github.com/user-attachments/assets/65bb5856-e2c3-449e-bad2-3bac8aa5b085)
-
-Input data to train the AI model
-
-The benchmark dataset can be freely downloaded from Data Archiving and Networked Services (DANS) using the following link: https://doi.org/10.17026/PT/X4NJII
-
-# Model
-Working closely with local communities, local governments, and a range of (inter)national stakeholders, we co-designed an AI-driven strategy utilizing open Earth Observation (EO) and geospatial data to map DUAs in eight cities worldwide. We designed a tailored Multi-Branch Convolutional Neural Network (MB-CNN) architecture to fuse multi-modal data sources such as Sentinel 1 (S1), Sentinel 2 (S2), and pre-computed built-up density (PBD) for semantic segmentation of DUAs. The network consists of encoder and decoder blocks interconnected by skip connections to preserve fine-grained spatial information.
-
-
-To enhance computational efficiency and reduce model complexity, we reduced the number of levels in both the encoder and decoder blocks and decreased the number of filters, resulting in a more lightweight and efficient model. We adopted an early fusion with feature adaptation approach, which has demonstrated stable performance compared to middle and late fusion techniques when combining multi-source inputs.
-
-![MBCNN](https://github.com/user-attachments/assets/c494da59-6601-4567-941c-ca4601e85f77)
-
-
-MB-CNN model architecture
-
-
-# Using the code
-
-Clone the repository:
 ```bash
 git clone https://github.com/IDEAtlas/ai-dua-mapping.git
 ```
+### 2. Navigate to the root of the repository
+
 ```bash
 cd ai-dua-mapping
 ```
-You can execute the code using either Conda or Docker. Please ensure your preferred tool is already installed on your computer before following the specific instructions for your chosen environment below
 
-**Option 1: Using Conda**
+### 3. Set up the environment
+You can execute the code using either Conda or Docker. Please ensure your preferred tool is already installed on your computer before following the specific instructions for your chosen environment below.
+#### Option 3.1 Setup with Conda
 
   ```bash
   python setup.py --conda
-  ```
-  ```bash
   conda activate ideatlas
   ```
-**Option 2: Using Docker**
+#### Option 3.2 Setup with Docker
 
   ```bash
   python setup.py --docker
-  ```
-  ```bash
   docker exec -it ideatlas bash
-```
+  ```
+### 4. Get the reference dataset
+You can either compute the reference dataset from scratch or use a pre-computed version, since the computation time can be high.
+#### Option 4.1 Compute the reference dataset from scratch
 
-# Running the workflows
-
-For training and fine tuning tasks, users must provide local DUA reference data in
-vector format.
-- Place the file inside data/raw/reference_data/ directory and named as follows:
-city_country_reference_year.geojson
-- If the user have a predefined area of extent (AOI) it should be placed under
-data/raw/aoi/ and named as follows: city_country_aoi.geojson
-
-**Example**
-
-- data/raw/reference_data/nairobi_kenya_reference_2024.geojson
-- data/raw/aoi/nairobi_kenya_aoi.geojson
-
-All other required data such as Sentinel 2 imagery, building footprints and population grids are
-automatically downloaded and processed by the data preparation pipeline.
-
-**Note:** When writing city or country names containing two or more words, connect them with hyphens (e.g., San-Jose, Costa-Rica).
-
-## Training from Scratch
-Train a new model on complete dataset:
 ```bash
-python main.py --task train --city nairobi --country kenya --year 2024
+cd scripts
+python get_lima_reference.py
 ```
+If you follow the instruction above, the resulting reference dataset will be automatically stored at the correct location for the next steps. See the [final report](docs/report.pdf) for the detailed methods.
+#### Option 4.2 Use the pre-computed reference dataset
+You find the pre-computed reference datset under `input/backup/lima_peru_reference_2025.geojson`. To continue, please copy this file to `data/raw/reference_data`.
 
-## Fine-tuning with Pre-trained Weights
+### 5. Collect the samples
+To collect the samples for the analysis, execute the following command in the root of the repository:
 
-Using default global model weights
 ```bash
-python main.py --task finetune --city nairobi --country kenya --year 2024
+python main.py --task analysis
 ```
 
-Using custom weights (replace {custom} with th actual name of model weight you would like to use)
+This will run the whole pipeline (train, classify and sdg_stats) five times for each of the three models. Optionally, you can provide the argument `iterations` to alter the
+number of iterations, i.e. modify the sample size. For instance
+
 ```bash
-python main.py --task finetune --city nairobi --country kenya --year 2024 --weights checkpoint/custom.h5
+python main.py --task analysis --iterations 10
 ```
 
-## Classification/Inference
-Generate segmentation maps from trained model:
+yields ten samples per model.
 
-Using city-specific weights
+### 6. Perform the statistical analysis of the samples
+For the statistical analysis, first navigate into the `scripts` folder. Then, run the script responsible for the analysis.
+
 ```bash
-python main.py --task classify --city nairobi --country kenya --year 2024
-```
-Using custom weights (replace {custom} with th actual name of model weight you would like to use)
-```bash
-python main.py --task classify --city nairobi --country kenya --year 2024 --weights checkpoint/custom.h5
+cd scripts
+python analyse_statistics.py
 ```
 
-## SDG Statistics
-Compute SDG 11.1.1 statistics from classified rasters:
-```bash
-python main.py --task sdg_stats --city nairobi --country kenya --year 2024
-```
-----
-To enable interactive experimentation via Jupyter Notebook, launch Jupyter lab by executing the following command and open DUA_mapping.ipynb:
-
-```
-jupyter lab --ip=0.0.0.0 --no-browser --allow-root
-```
-**Optional**: Modify `config.yaml` to change model configuration and training parameters.
-
----
-
-### Contact Information
-
-- **Project Website**: https://ideatlas.eu/
-- **User Portal**: https://portal.ideatlas.eu/
-- **Email**: ideatlas@utwente.nl
-
----
+The result of the hypothesis test will be displayed in the console. Further, two figures (`/figures/efficiency.png` for the first hypothesis and `figures/sdg_indicators.png` for the second hypothesis) will be created and stored under the `figures` folder. These figures summarise the results for both hypotheses.
