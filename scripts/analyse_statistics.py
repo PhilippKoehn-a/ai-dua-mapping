@@ -17,9 +17,15 @@ SIGNIFICANCE_LEVEL = 0.01
 
 def load_statistics_from_json() -> dict:
     """Load the gathered statistics from the JSON-file."""
-    with open(STATISTICS_JSON_FILE_PATH, "r") as statistics_json_file:
-        stats = json.load(statistics_json_file)
-    return stats
+    try:
+        with open(STATISTICS_JSON_FILE_PATH, "r") as statistics_json_file:
+            stats = json.load(statistics_json_file)
+        return stats
+    except FileNotFoundError:
+        print(
+            "Statistics were not collected. Please run the models before calling this script."
+        )
+        return {}
 
 
 def raw_statistics_are_valid(raw_statistics: dict) -> bool:
@@ -37,7 +43,7 @@ def raw_statistics_are_valid(raw_statistics: dict) -> bool:
         sample_sizes = set(map(lambda x: len(x), features_samples))
         if len(sample_sizes) != 1:
             return False
-    return True
+    return True if len(raw_statistics) == 3 else False
 
 
 def get_f1_score(precision: float, recall: float) -> float:
@@ -127,14 +133,17 @@ def save_plot_for_samples(
 
 
 if __name__ == "__main__":
+    print("[1/4]: Load statistics from JSON...")
     statistics = load_statistics_from_json()
     if raw_statistics_are_valid(statistics):
+        print("[2/4]: Transform statistics into samples...")
         samples = transform_statistics_to_samples(statistics)
         efficiency_samples = []
         sdg_samples = []
         for model, sample in samples.items():
             efficiency_samples.append([s[0] for s in sample])
             sdg_samples.append([s[1] for s in sample])
+        print("[3/4]: Perform Kruskal-Wallis test for hypotheses...")
         _, p_value_efficiency = scipy.stats.kruskal(*efficiency_samples)
         _, p_value_sdg = scipy.stats.kruskal(*sdg_samples)
         print(
@@ -143,6 +152,7 @@ if __name__ == "__main__":
         print(
             f"Derived SDG 11.1.1 indicator value is contingent upon the used AI-model? {p_value_sdg <= SIGNIFICANCE_LEVEL}"
         )
+        print("[4/4]: Save scatterplots of results...")
         save_plot_for_samples(
             efficiency_samples,
             p_value_efficiency,
