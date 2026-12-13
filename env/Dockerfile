@@ -35,6 +35,7 @@ RUN pip install --no-cache-dir \
     segmentation-models==1.0.1 \
     pandas==1.5.3 \
     openpyxl
+    PyYAML
 
 WORKDIR /ai-dua-mapping
 CMD ["/bin/bash"]
