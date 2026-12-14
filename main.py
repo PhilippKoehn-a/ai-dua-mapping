@@ -39,8 +39,8 @@ def parse_arguments():
         "--task",
         type=str,
         required=True,
-        choices=["train", "finetune", "classify", "sdg_stats", "analysis"],
-        help="Task to execute: train, finetune, classify, sdg_stats, analysis",
+        choices=["train", "finetune", "classify", "sdg_stats"],
+        help="Task to execute: train, finetune, classify, sdg_stats",
     )
     parser.add_argument(
         "--model",
@@ -63,12 +63,6 @@ def parse_arguments():
         type=int,
         default=1,
         help="1-based run index; metrics are stored at index run-1 in statistics.json (default: 1)",
-    )
-    parser.add_argument(
-        "--iterations",
-        type=int,
-        default=5,
-        help="Determines the number of model runs during the analysis workflow. Defaults to 5.",
     )
     return parser.parse_args()
 
@@ -100,7 +94,7 @@ def run_workflow_train(city: str, country: str, year: int, city_normalized: str,
         if result.returncode != 0:
             logger.error("[1/3] Preparing Data - FAILED!")
             return 1
-    
+
     # Step 2: Train
     logger.info("[2/3] Training Model...")
     try:
@@ -112,7 +106,7 @@ def run_workflow_train(city: str, country: str, year: int, city_normalized: str,
     except Exception as e:
         logger.error(f"[2/3] Training Model - FAILED! {e}")
         return 1
-    
+
     # Step 3: Test
     logger.info("[3/3] Evaluating Model...")
     try:
@@ -121,7 +115,7 @@ def run_workflow_train(city: str, country: str, year: int, city_normalized: str,
     except Exception as e:
         logger.error(f"[3/3] Evaluating Model - FAILED! {e}")
         return 1
-    
+
     logger.info("TRAINING WORKFLOW COMPLETED")
     return 0
 
@@ -132,7 +126,7 @@ def run_workflow_finetune(city: str, country: str, year: int, city_normalized: s
     logger.info(f"City: {city.capitalize()}, Country: {country.capitalize()}, Year: {year}, Model: {model.upper()}")
     if weights:
         logger.info(f"Using initial weights: {weights}")
-    
+
     # Step 1: Prepare data
     processed_dir = os.path.join(cfg.PROCESSED_DATA_PATH, city_normalized)
     if os.path.exists(processed_dir) and os.path.exists(os.path.join(processed_dir, "train")):
@@ -151,7 +145,7 @@ def run_workflow_finetune(city: str, country: str, year: int, city_normalized: s
     if result.returncode != 0:
         logger.error("[1/2] Preparing Data - FAILED!")
         return 1
-    
+
     # Step 2: Fine-tune model
     logger.info("[2/2] Fine-tuning Model...")
     try:
@@ -160,7 +154,7 @@ def run_workflow_finetune(city: str, country: str, year: int, city_normalized: s
     except Exception as e:
         logger.error(f"[2/2] Fine-tuning Model - FAILED! {e}")
         return 1
-    
+
     logger.info("FINE-TUNING WORKFLOW COMPLETED")
     return 0
 
@@ -171,7 +165,7 @@ def run_workflow_classify(city: str, country: str, year: int, city_normalized: s
     logger.info(f"City: {city.capitalize()}, Country: {country.capitalize()}, Year: {year}, Model: {model.upper()}")
     if weights:
         logger.info(f"Using model weights: {weights}")
-    
+
     # Step 1: Prepare data
     logger.info("[1/2] Preparing Data...")
     result = subprocess.run([
@@ -185,7 +179,7 @@ def run_workflow_classify(city: str, country: str, year: int, city_normalized: s
     if result.returncode != 0:
         logger.error("[1/2] Preparing Data - FAILED!")
         return 1
-    
+
     # Step 2: Run classification
     logger.info("[2/2] Running Classification...")
     s2_img = os.path.join(cfg.RAW_DATA_PATH, "sentinel", city_normalized, f"S2_{year}.tif")
@@ -217,71 +211,15 @@ def run_workflow_sdg_stats(city: str, country: str, year: int, city_normalized: 
     except Exception as e:
         logger.error(f"[1/1] Computing SDG Statistics - FAILED! {e}")
         return 1
-    
+
     logger.info("SDG STATISTICS WORKFLOW COMPLETED")
-    return 0
-
-
-def run_analysis(iterations: int = 5) -> int:
-    logger.info("ANALYSIS WORKFLOW START")
-    models = ["mbcnn", "fcndk6", "unet"]
-    city_normalised = normalize_city_name("lima", "peru")
-    custom_weights_path = None
-    for model in models:
-        logger.info(f"Analysing {model}...")
-        progress = tqdm(range(1, 3 * (iterations + 1)))
-        for i in range(1, iterations + 1):
-            result = run_workflow_train(
-                "lima",
-                "peru",
-                2025,
-                city_normalised,
-                model,
-                i,
-            )
-            if result:
-                return result
-            progress.update(1)
-            # delete weight file after each iteration, since new training will start
-            # and new weights should be used based on the prior training
-            for weight_file in pathlib.Path("checkpoint").iterdir():
-                if "lima" in weight_file.name:
-                    custom_weights_path = weight_file
-                    break
-            assert isinstance(custom_weights_path, pathlib.Path)
-            result = run_workflow_classify(
-                "lima",
-                "peru",
-                2025,
-                city_normalised,
-                str(custom_weights_path),
-                model,
-                i,
-            )
-            if result:
-                return result
-            progress.update(1)
-            custom_weights_path.unlink()
-            result = run_workflow_sdg_stats(
-                "lima",
-                "peru",
-                2025,
-                city_normalised,
-                model,
-                i,
-            )
-            if result:
-                return result
-            custom_weights_path.unlink()
-            progress.update(1)
-    logger.info("ANALYSIS WORKFLOW COMPLETED")
     return 0
 
 
 def main():
     """Main entry point."""
     args = parse_arguments()
-    
+
     city_normalized = normalize_city_name(args.city, args.country)
     # Route to appropriate workflow
     if args.task == "train":
@@ -292,8 +230,6 @@ def main():
         return_code = run_workflow_classify(args.city, args.country, args.year, city_normalized, args.weights, args.model, args.run )
     elif args.task == "sdg_stats":
         return_code = run_workflow_sdg_stats(args.city, args.country, args.year, city_normalized, args.model, args.run)
-    elif args.task == "analysis":
-        return_code = run_analysis(args.iterations)
     else:
         logger.error(f"Unknown task: {args.task}")
         return_code = 1
