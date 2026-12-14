@@ -36,4 +36,3 @@ dependencies:
       - segmentation-models==1.0.1
       - pandas==1.5.3
       - openpyxl
-      - PyYAML
