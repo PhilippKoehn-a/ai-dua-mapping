@@ -7,6 +7,7 @@
 !data/raw/reference_data/.gitkeep
 !data/raw/sampling_grid/.gitkeep
 !data/raw/sentinel/.gitkeep
+input/processed
 !checkpoint/.gitkeep
 !checkpoint/global*
 log/
