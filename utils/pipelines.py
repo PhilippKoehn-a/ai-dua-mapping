@@ -309,7 +309,7 @@ class Pipeline:
         # Run inference
         output_path = os.path.join(
             self.config.PREDICTION_PATH,
-            f"{self.city}.{self.inputs.lower()}.{model.name}.{year}.run_{self.run_idx}.tif"
+            f"{self.city}.{self.inputs.lower()}.{model.name}.2025.run{self.run_idx}.tif"
         )
         
         inference_mbcnn(
