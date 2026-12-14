@@ -1,12 +1,13 @@
 import os
-import yaml
 import random
-import numpy as np
 from types import SimpleNamespace
 
-os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
+import numpy as np
+import yaml
+
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 os.environ["SM_FRAMEWORK"] = "tf.keras"
-os.environ['TF_DISABLE_GRAPPLER_OPTIMIZER'] = '1'
+os.environ["TF_DISABLE_GRAPPLER_OPTIMIZER"] = "1"
 
 import tensorflow as tf
 
@@ -22,7 +23,7 @@ def load_configs(path: str):
     cfg.PATCH_SIZE = cfg.IN_SHAPE[cfg.DATASET[0]][0]
 
     # Seed
-    seed = getattr(cfg, "SEED", 42)
+    seed = getattr(cfg, "SEED", random.randint(1, 100_000))
     random.seed(seed)
     np.random.seed(seed)
     tf.random.set_seed(seed)
