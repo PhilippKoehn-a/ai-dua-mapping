@@ -266,7 +266,7 @@ class Pipeline:
         image_sources = [self.s2, self.bd]
         
         # Extract year from s2 path
-        year = self.s2.split('/')[-1].split('_')[1].split('.')[0]
+        year = self.s2.split('.')[0][-4:]
         
         # Build model
         model = self._build_model()
