@@ -62,20 +62,35 @@ If you follow the instruction above, the resulting reference dataset will be aut
 You find the pre-computed reference datset under `input/backup/lima_peru_reference_2025.geojson`. To continue, please copy this file to `data/raw/reference_data`.
 
 ### 5. Collect the samples
-To collect the samples for the analysis, execute the following command in the root of the repository:
+
+Each model is trained, evaluated and used for classification several times. One **run** consists of the three commands below, which share the same `--run` number. Replace `<MODEL>` by `mbcnn`, `fcndk6` or `unet`, and `<RUN>` by the run number (1, 2, 3, ...):
 
 ```bash
-python main.py --task analysis
+python main.py --task train     --city lima --country peru --year 2025 --model <MODEL> --run <RUN>
+python main.py --task classify  --city lima --country peru --year 2025 --model <MODEL> --run <RUN> --weights ./checkpoint/lima_peru.s2.bd.<MODEL>.weights.h5
+python main.py --task sdg_stats --city lima --country peru --year 2025 --model <MODEL> --run <RUN>
 ```
 
-This will run the whole pipeline (train, classify and sdg_stats) five times for each of the three models. Optionally, you can provide the argument `iterations` to alter the
-number of iterations, i.e. modify the sample size. For instance
+Repeat this for every model and every run. For example, with five runs per model, execute the three commands
+
+- with `--model mbcnn` and `--run 1`, then `--run 2`, `--run 3`, `--run 4`, `--run 5`,
+- then the same with `--model fcndk6`,
+- then the same with `--model unet`.
+
+For example, run 1 of the MB-CNN is:
 
 ```bash
-python main.py --task analysis --iterations 10
+python main.py --task train     --city lima --country peru --year 2025 --model mbcnn --run 1
+python main.py --task classify  --city lima --country peru --year 2025 --model mbcnn --run 1 --weights ./checkpoint/lima_peru.s2.bd.mbcnn.weights.h5
+python main.py --task sdg_stats --city lima --country peru --year 2025 --model mbcnn --run 1
 ```
 
-yields ten samples per model.
+and run 1 of the U-Net uses `--model unet --run 1` in the same commands.
+
+The results of run *i* are stored at index *i − 1* of each list under the name of the model in `statistics.json` (created in the repository root). Please note:
+
+- Execute the three commands of a run in this order and one after another, because each `train` overwrites the weights of that model and `classify` and `sdg_stats` must use the weights of the same run.
+- Use the same `--run` number for all three commands of a run. Repeating a run number overwrites the previous values of that run.
 
 ### 6. Perform the statistical analysis of the samples
 For the statistical analysis, first navigate into the `scripts` folder. Then, run the script responsible for the analysis.
