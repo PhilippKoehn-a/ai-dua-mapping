@@ -138,7 +138,11 @@ def main():
     city_normalized = f"{args.city}_{args.country}".lower().replace(" ", "_").replace("-", "_")
     
     # Find classified raster with model name
-    classified_raster_path = os.path.join(cfg.PREDICTION_PATH, f"{city_normalized}.s2.bd.{args.model}.{args.year}.run{args.run}.tif")
+    classified_raster_path = os.path.join(
+        cfg.PREDICTION_PATH,
+        f"{city_normalized}.s2.bd.{args.model}.{args.year}.run{args.run}.tif" if args.model == "mbcnn"
+        else f"{city_normalized}.s2.{args.model}.{args.year}.run{args.run}.tif"
+    )
     if not os.path.exists(classified_raster_path):
         logger.error(f"Classified raster not found: {classified_raster_path}")
         exit(1)
