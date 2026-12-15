@@ -67,7 +67,7 @@ Each model is trained, evaluated and used for classification several times. One 
 
 ```bash
 python main.py --task train     --city lima --country peru --year 2025 --model <MODEL> --run <RUN>
-python main.py --task classify  --city lima --country peru --year 2025 --model <MODEL> --run <RUN> --weights ./checkpoint/lima_peru.s2.bd.<MODEL>.weights.h5
+python main.py --task classify  --city lima --country peru --year 2025 --model <MODEL> --run <RUN> --weights checkpoint/lima_peru.s2.bd.<MODEL>.weights.h5
 python main.py --task sdg_stats --city lima --country peru --year 2025 --model <MODEL> --run <RUN>
 ```
 
@@ -81,7 +81,7 @@ For example, run 1 of the MB-CNN is:
 
 ```bash
 python main.py --task train     --city lima --country peru --year 2025 --model mbcnn --run 1
-python main.py --task classify  --city lima --country peru --year 2025 --model mbcnn --run 1 --weights ./checkpoint/lima_peru.s2.bd.mbcnn.weights.h5
+python main.py --task classify  --city lima --country peru --year 2025 --model mbcnn --run 1 --weights checkpoint/lima_peru.s2.bd.mbcnn.weights.h5
 python main.py --task sdg_stats --city lima --country peru --year 2025 --model mbcnn --run 1
 ```
 
