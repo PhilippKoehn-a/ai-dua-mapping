@@ -105,9 +105,14 @@ def inference_mbcnn(model, image_sources, save_path, aoi_path=None, batch_size=8
     # Load and preprocess input rasters
     rasters = [rio.open(src).read().transpose(1, 2, 0) for src in image_sources]
     rasters[0] = np.nan_to_num(rasters[0], nan=0.0)
-    
+
     input1 = normalize_s2(rasters[0])  # Normalize Sentinel-2 input
-    input2 = rasters[1]
+    # create a dict with insertion order matching model input order
+    if len(rasters) == 2:
+        input2 = rasters[1]
+        image_dict = {"S2": input1, "BD": input2}
+    else:
+        image_dict = {"S2": input1}
 
     # print(f'Input 1 min: {np.min(input1)}, max: {np.max(input1)}')
     # print(f'Input 2 min: {np.min(input2)}, max: {np.max(input2)}')
@@ -123,8 +128,6 @@ def inference_mbcnn(model, image_sources, save_path, aoi_path=None, batch_size=8
     y_pred = np.zeros((image_height, image_width, classes), dtype=np.float32)
     count_map = np.zeros((image_height, image_width, classes), dtype=np.float32)
 
-    # create a dict with insertion order matching model input order
-    image_dict = {"S2": input1, "BD": input2} 
     dataset = PatchGenerator(image_dict, patch_height, patch_width, stride, batch_size)
     window = hann_window(patch_height)[..., np.newaxis]  # Expand dims to match prediction shape
 
