@@ -1,11 +1,11 @@
 # Input modality specification
 DATASET:
   - S2
-  - BD
+  - BD # only use this modality when training the MB-CNN
 
 IN_SHAPE:
   S2: [128, 128, 10]
-  BD: [128, 128, 1]
+  BD: [128, 128, 1] # only use this modality when training the MB-CNN
 
 # Training configuration
 N_CLASSES: 3
