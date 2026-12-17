@@ -19,7 +19,12 @@ This repository is based on the [repository](https://github.com/IDEAtlas/ai-dua-
   - `/processed`: Intermediate results from operations on raw input datasets.
   - `/raw`: Raw (unmodified) input datasets, which were fetched from external sources.
 - `/scripts`: This folder contains all the scripts which were added by ourselves. These scripts feature different functionalities (e.g. computation of the reference dataset, statistical analysis, capturing of model performance metrics). Detailed descriptions on the functionality of each script are available on top of the scripts.
+- `/output`: In this folder, all the model classification raster datasets will be stored.
+  - `/project`: This folder contains all the results which were created during the original analysis.
+    - `/rasters`: The classification maps from the original analysis.
+    - `project_statistics.json`: This file represents the raw metrics which were collected during the original analysis. If you reproduce the study, these metrics will be stored at the repositories root under `statistics.json`.
 - `/figures`: The report contains figures, which were crafted programmatically and get stored in this folder. All figures are provided in the PNG-format.
+  - `/project`: This foldr contains the figures obtained from the original works results.
 
 ## Instructions for Reproduction
 This study puts emphasis on the [FAIR principles](https://www.gofair.foundation/fair-principles) of open science. Therefore, we ensure that our finsings can be reproduced and thus a better comprehensibility is given. Please follow the steps below to reproduce this study.
@@ -98,6 +103,7 @@ Save the correct configuration file. Then, navigate to `ai-dua-mapping` and run
 ```bash
 python main.py --task train --city lima --country peru --year 2025 --run ITERATION_NUMBER --model MODEL_NAME
 ```
+During the very first run, the execution will take longer, because the data must be separated into test, training and validation patches.
 
 #### 5.2 Classify the area
 You will find a file `lima_peru.*.MODEL_NAME.weights.h5` in the folder `checkpoint` after the training. The `*` is a placeholder and will in your give further information about the modalities (either `s2.bd` or `s2`). This file represents the trained weights from 5.1. Now, classify the Lima Metropolitan Area by running
@@ -114,9 +120,9 @@ python main.py --task sdg_stats --city lima --country peru --year 2025 --run ITE
 ```
 
 #### 5.4 Remove files to prepare for next iteration
-Ultimately, you created some files which must be deleted before starting with a new iteration. Please delete `checkpoint/lima_peru.*.MODEL_NAME.weights.h5` to ensure a full new training will start in every iteration. Now, you can start again with 5.1.
+Ultimately, you created some files which must be deleted before starting with a new iteration. Please delete `checkpoint/lima_peru.*.MODEL_NAME.weights.h5` to ensure a full new training will start in every iteration. Now, you can start again with [5.1](#51-train-the-model).
 
-**Note:** If you change the model in the next run, please ensure that the configuration (`config.yaml`) is correctly setup (see above).
+**Note:** If you change the model in the next run, please ensure that the configuration (`config.yaml`) is correctly setup (see [5.1](#51-train-the-model)).
 
 ### 6. Perform the statistical analysis of the samples
 For the statistical analysis, first navigate into the `scripts` folder. Then, run the script responsible for the analysis.
@@ -125,8 +131,17 @@ For the statistical analysis, first navigate into the `scripts` folder. Then, ru
 cd scripts
 python analyse_statistics.py
 ```
-This script will directly evaluate the captured metrics from the model runs, which are stored in the file `statistics.json`. This file captures the results from your individual runs. You also have the option to use exactly the results which were obtained during the analysis for the report. This raw data can be found under `backlog/statistics_report.json`.
+This script will directly evaluate the captured metrics from the model runs, which are stored in the file `statistics.json`. This file captures the results from your individual runs. You also have the option to use exactly the results which were obtained during the analysis for the report. This raw data can be found under `output/project/project_statistics.json`.
 
 The result of the hypothesis tests will be displayed in the console. Further, two figures (`/figures/efficiency.png` for the first hypothesis and `figures/sdg_indicators.png` for the second hypothesis) will be created and stored under the `figures` folder. These figures summarise the results for both hypotheses. For the evaluation of the results, please have a look at the [final report](docs/report.pdf).
 
-*Note:* Due to this analysis containing non-deterministic elements (e.g. random seeds), your output figures will slightly derive from the ones featured in the report. Nevertheles, the results of the statistical hypothesis tests should be the same.
+*Note:* Due to this analysis containing non-deterministic elements (e.g. random seeds), your output figures will slightly derive from the ones featured in the report. Nevertheles, the results of the statistical hypothesis tests should be the same. You can compare your generated figures with the figures obtained in the original study. The latter are shown in the report and located under `figures/project`
+
+### 6. Create raster maps
+The report showcases the distribution of DUAs and the number of runs a patch was classified as DUA. These maps were created programmatically and are available under `figures/project/project_model_comparison.png`. To create these maps from your own results, run
+
+```bash
+cd scripts
+python plot_model_predictions.py
+```
+The resulting plot will be saved under `figures/model_comparison.png`.
