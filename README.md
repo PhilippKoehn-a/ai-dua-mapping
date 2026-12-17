@@ -137,7 +137,7 @@ The result of the hypothesis tests will be displayed in the console. Further, tw
 
 *Note:* Due to this analysis containing non-deterministic elements (e.g. random seeds), your output figures will slightly derive from the ones featured in the report. Nevertheles, the results of the statistical hypothesis tests should be the same. You can compare your generated figures with the figures obtained in the original study. The latter are shown in the report and located under `figures/project`
 
-### 6. Create raster maps
+### 7. Create raster maps
 The report showcases the distribution of DUAs and the number of runs a patch was classified as DUA. These maps were created programmatically and are available under `figures/project/project_model_comparison.png`. To create these maps from your own results, run
 
 ```bash
