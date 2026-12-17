@@ -5,13 +5,10 @@ checkpoint/
 !checkpoint/global*
 log/
 !log/.gitkeep
-output/
+!output/project
 !output/.gitkeep
 input/processed
 tmp/
-
-# Local documentation (not committed to repo)
-AGENTS.md
 
 # Local directories (not part of project)
 installers/
