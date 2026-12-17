@@ -38,8 +38,13 @@ def aggregate_model_imagery(model: str, ax):
     Compute an aggregation raster map over all the classification rasters genereated by employing the model.
     Then, place this map on the passed ax (matplotlib.axes.Axes instance).
     """
-    model_imagery_paths = get_imagery_for_model(model, pathlib.Path("rasters/"))
-    lima_districts = gpd.read_file("districts_lima_metro.geojson")
+    model_imagery_paths = get_imagery_for_model(
+        model,
+        pathlib.Path("../output/"),
+    )
+    lima_districts = gpd.read_file(
+        pathlib.Path("..") / "input" / "backup" / "lima_peru_aoi.geojson"
+    )
     dua_rasters = []
     for model_classification in model_imagery_paths:
         with rasterio.open(model_classification, "r") as classification_file:
@@ -50,7 +55,12 @@ def aggregate_model_imagery(model: str, ax):
             dua_rasters.append(reclassified)
     count_map = sum(dua_rasters)
     ax.imshow(count_map, cmap="Reds", extent=extent)
-    lima_districts.plot(ax=ax, edgecolor="black", facecolor="none")
+    lima_districts.plot(
+        ax=ax,
+        edgecolor="black",
+        linewidth=0.5,
+        facecolor="none",
+    )
     ax.set_title(model)
     ax.set_xticks([])
     ax.set_yticks([])
