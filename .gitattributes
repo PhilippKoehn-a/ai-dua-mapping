@@ -1,2 +1,4 @@
 input/raw/buildings/911_buildings.csv filter=lfs diff=lfs merge=lfs -text
 input/backup/lima_peru_reference_2025.geojson filter=lfs diff=lfs merge=lfs -text
+data/raw/reference_data/lima_peru_reference_2025_v_clipped.tif filter=lfs diff=lfs merge=lfs -text
+data/raw/reference_data/lima_peru_reference_2025_v.tif filter=lfs diff=lfs merge=lfs -text

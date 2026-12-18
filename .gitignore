@@ -1,5 +1,4 @@
 # Project-specific directories
-data/
 !data/.gitkeep
 checkpoint/
 !checkpoint/global*
