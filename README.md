@@ -37,7 +37,7 @@ There are two ways to get a local version of the software.
 
 #### Option 1.1 Download the snapshot
 
-A persistent snapshot of this repository is provided via Zenodo. Please download this snapshot.
+A persistent snapshot of this repository is provided via Zenodo. This snapshot displays a functional version of our software package. Please download this snapshot.
 
 #### Option 1.2: Clone this repository via Git
 
@@ -45,7 +45,7 @@ A persistent snapshot of this repository is provided via Zenodo. Please download
 git clone https://github.com/PhilippKoehn-a/ai-dua-mapping.git
 ```
 
-**Note:** If you clone the repository via Git, some raw pre-processed datasets are not available initially due to file-size limitations. These datsets will then be calculated during the execution of [5.1](#51-train-the-model). Thus, the execution via a cloned version of this repository may take longer than the execution on the Zenodo snapshot, since the latter already contains the pre-processed data (stored in the folder `data/raw`). It is therefore recommended to use option 1.1.
+**Note:** Due to potential alterations of the Git repository in the future, we cannot guarantee that a cloned version of the software is bug-free at any point in time. Therefore, if you want to obtain a stable version of the software, please make use of option 1.1.
 
 ### 2. Navigate to the root of the repository
 
@@ -99,9 +99,9 @@ You find the pre-computed reference dataset under `input/backup/lima_peru_refere
 
 To collect the samples for the analysis, execute the following steps to obtain one sample set. To get more samples, repeat the workflow below.
 
-**Note:** The very first iteration comes with a large computational overhead, since the software fetches satellite imagery of the area of interest. This can be bypassed by copying the folders contained in `INSERT FOLDER NAME IN ZENODO HERE` into the folder `data/raw/`.
+**Note:** The very first iteration comes with a large computational overhead, since the software fetches satellite imagery (Sentinel-2 and GHSL) and building footprints of the area of interest. Thereafter, built-up densities will be computed. These datasets will be then used in all the further iterations.
 
-The models can be selected with the command line argument `--model`. So, repeat the subsequent steps as often as you would like for each model to get samples for each model (`--model mbcnn`, `--model fcndk6` and `--model unet`). In the following explanation of the substeps`<ITERATION_NUMBER>` is a placeholder for the current iteration, whereas `<MODEL_NAME>` is a placeholder for the model used. Thus, please replace those values after copying the command to your command line before execution.
+The models can be selected with the command line argument `--model`. So, repeat the subsequent steps as often as you would like for each model to get samples for each of them (`--model mbcnn`, `--model fcndk6` and `--model unet`). In the following explanation of the substeps, `<ITERATION_NUMBER>` is a placeholder for the current iteration whereas `<MODEL_NAME>` is a placeholder for the model used. Thus, please replace those values after copying the command to your command line before execution.
 
 #### 5.1 Train the model
 
